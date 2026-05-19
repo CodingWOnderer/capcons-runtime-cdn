@@ -1,0 +1,13 @@
+{
+  "name": "@capcons/runtime-cdn",
+  "version": "0.1.0",
+  "sdkVersion": "0.1.0",
+  "contractVersion": "0.1.0",
+  "scriptId": "capcons-runtime",
+  "files": {
+    "latest": "capcons-runtime.js",
+    "versioned": "capcons-runtime@0.1.0.js"
+  },
+  "integrity": "sha256-/MInXQxs16RNOE+ljewV7uPpcvKyzYEc2zqMJiaUFug=",
+  "size": 1031439
+}
