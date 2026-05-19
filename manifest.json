@@ -1,0 +1,17 @@
+{
+  "name": "@capcons/runtime-cdn",
+  "version": "0.1.0",
+  "sdkVersion": "0.1.0",
+  "contractVersion": "0.1.0",
+  "scriptId": "capcons-runtime",
+  "files": {
+    "latest": "capcons-runtime.js",
+    "versioned": "capcons-runtime@0.1.0.js"
+  },
+  "cdn": {
+    "latest": "https://cdn.jsdelivr.net/gh/CodingWOnderer/capcons-runtime-cdn@master/capcons-runtime.js",
+    "versioned": "https://cdn.jsdelivr.net/gh/CodingWOnderer/capcons-runtime-cdn@master/capcons-runtime@0.1.0.js"
+  },
+  "integrity": "sha256-Rq+OX1bXJhNNNjNsr7QwtnHruuoKFamM33vvUNxELd0=",
+  "size": 1031452
+}
