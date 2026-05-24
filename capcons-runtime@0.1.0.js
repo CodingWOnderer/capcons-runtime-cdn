@@ -499,6 +499,15 @@ var capconsDataAttributes = {
   mediaAltProp: "data-capcons-media-alt-prop",
   linkTargetProp: "data-capcons-link-target-prop",
   linkLabelProp: "data-capcons-link-label-prop",
+  linkDisabled: "data-capcons-link-disabled",
+  linkKind: "data-capcons-link-kind",
+  routePattern: "data-capcons-route-pattern",
+  categoryId: "data-capcons-category-id",
+  categorySlug: "data-capcons-category-slug",
+  categoryLabel: "data-capcons-category-label",
+  sourceProp: "data-capcons-source-prop",
+  dynamicKind: "data-capcons-dynamic-kind",
+  dynamicSource: "data-capcons-dynamic-source",
   collectionKey: "data-capcons-collection-key",
   collectionItemKey: "data-capcons-collection-item-key",
   collectionPath: "data-capcons-collection-path"
@@ -636,6 +645,7 @@ function normalizeCapconsKind(value) {
   return value in capconsKindAliases ? capconsKindAliases[value] : value;
 }
 // ../../packages/shared/src/links.ts
+var capconsLinkKinds = ["internal", "external", "category", "disabled"];
 function isLinkPayloadDisabled(payload) {
   return payload.disabled === true || payload.targetType === "disabled" || payload.linkKind === "disabled" || "navItemKind" in payload && payload.navItemKind === "disabled";
 }
@@ -807,6 +817,53 @@ var friendlyPropMappings = [
   { attribute: capconsDataAttributes.linkTargetProp, friendlyNames: ["capconsLinkTargetProp"], literalKind: "string" },
   { attribute: capconsDataAttributes.linkLabelProp, friendlyNames: ["capconsLinkLabelProp"], literalKind: "string" },
   {
+    attribute: capconsDataAttributes.linkKind,
+    friendlyNames: ["capconsLinkKind"],
+    literalKind: "string",
+    allowedValues: capconsLinkKinds,
+    autoIdSignal: true
+  },
+  {
+    attribute: capconsDataAttributes.routePattern,
+    friendlyNames: ["capconsRoutePattern"],
+    literalKind: "string",
+    allowExpression: true
+  },
+  {
+    attribute: capconsDataAttributes.categoryId,
+    friendlyNames: ["capconsCategoryId"],
+    literalKind: "string",
+    allowExpression: true
+  },
+  {
+    attribute: capconsDataAttributes.categorySlug,
+    friendlyNames: ["capconsCategorySlug"],
+    literalKind: "string",
+    allowExpression: true
+  },
+  {
+    attribute: capconsDataAttributes.categoryLabel,
+    friendlyNames: ["capconsCategoryLabel"],
+    literalKind: "string",
+    allowExpression: true
+  },
+  {
+    attribute: capconsDataAttributes.sourceProp,
+    friendlyNames: ["capconsSourceProp"],
+    literalKind: "string"
+  },
+  {
+    attribute: capconsDataAttributes.dynamicKind,
+    friendlyNames: ["capconsDynamicKind"],
+    literalKind: "string",
+    allowedValues: ["array-map", "flat-map", "object-values", "object-entries", "object-keys", "conditional", "direct", "imported", "unknown"]
+  },
+  {
+    attribute: capconsDataAttributes.dynamicSource,
+    friendlyNames: ["capconsDynamicSource"],
+    literalKind: "string"
+  },
+  {
     attribute: capconsDataAttributes.collectionKey,
     friendlyNames: ["capconsCollectionKey"],
     literalKind: "string",
@@ -816,7 +873,8 @@ var friendlyPropMappings = [
     attribute: capconsDataAttributes.collectionItemKey,
     friendlyNames: ["capconsCollectionItemKey"],
     literalKind: "string",
-    autoIdSignal: true
+    autoIdSignal: true,
+    allowExpression: true
   },
   {
     attribute: capconsDataAttributes.collectionPath,
@@ -15259,6 +15317,15 @@ var capconsAttributeSchemas = {
   [capconsDataAttributes.mediaAltProp]: nonEmptyStringSchema,
   [capconsDataAttributes.linkTargetProp]: nonEmptyStringSchema,
   [capconsDataAttributes.linkLabelProp]: nonEmptyStringSchema,
+  [capconsDataAttributes.linkDisabled]: stringBooleanSchema,
+  [capconsDataAttributes.linkKind]: exports_external.enum(capconsLinkKinds),
+  [capconsDataAttributes.routePattern]: nonEmptyStringSchema,
+  [capconsDataAttributes.categoryId]: nonEmptyStringSchema,
+  [capconsDataAttributes.categorySlug]: nonEmptyStringSchema,
+  [capconsDataAttributes.categoryLabel]: nonEmptyStringSchema,
+  [capconsDataAttributes.sourceProp]: nonEmptyStringSchema,
+  [capconsDataAttributes.dynamicKind]: exports_external.enum(["array-map", "flat-map", "object-values", "object-entries", "object-keys", "conditional", "direct", "imported", "unknown"]),
+  [capconsDataAttributes.dynamicSource]: nonEmptyStringSchema,
   [capconsDataAttributes.collectionKey]: nonEmptyStringSchema,
   [capconsDataAttributes.collectionItemKey]: nonEmptyStringSchema,
   [capconsDataAttributes.collectionPath]: nonEmptyStringSchema
@@ -16892,13 +16959,13 @@ class LinkController {
       }
       anchor.removeAttribute("href");
       anchor.setAttribute("aria-disabled", "true");
-      anchor.setAttribute("data-capcons-link-disabled", "true");
+      anchor.setAttribute(capconsDataAttributes.linkDisabled, "true");
     } else {
       if (href) {
         anchor.setAttribute("href", href);
       }
       anchor.removeAttribute("aria-disabled");
-      anchor.removeAttribute("data-capcons-link-disabled");
+      anchor.removeAttribute(capconsDataAttributes.linkDisabled);
     }
     if (nextTarget) {
       anchor.setAttribute("target", nextTarget);
@@ -16916,12 +16983,12 @@ class LinkController {
       anchor.textContent = payload.label;
     }
     if (payload.linkKind) {
-      anchor.setAttribute("data-capcons-link-kind", payload.linkKind);
+      anchor.setAttribute(capconsDataAttributes.linkKind, payload.linkKind);
     }
-    this.setOptional(anchor, "data-capcons-route-pattern", payload.routePattern);
-    this.setOptional(anchor, "data-capcons-category-id", payload.categoryId);
-    this.setOptional(anchor, "data-capcons-category-slug", payload.categorySlug);
-    this.setOptional(anchor, "data-capcons-category-label", payload.categoryLabel);
+    this.setOptional(anchor, capconsDataAttributes.routePattern, payload.routePattern);
+    this.setOptional(anchor, capconsDataAttributes.categoryId, payload.categoryId);
+    this.setOptional(anchor, capconsDataAttributes.categorySlug, payload.categorySlug);
+    this.setOptional(anchor, capconsDataAttributes.categoryLabel, payload.categoryLabel);
     return {
       href: anchor.getAttribute("href") ?? undefined,
       target: anchor.getAttribute("target") ?? undefined,
@@ -16935,17 +17002,18 @@ class LinkController {
     const href = anchor.getAttribute("href") ?? undefined;
     const target = anchor.getAttribute("target");
     const rel = anchor.getAttribute("rel");
-    const linkKind = anchor.getAttribute("data-capcons-link-kind") ?? undefined;
-    const categorySlug = anchor.getAttribute("data-capcons-category-slug") ?? undefined;
-    const categoryId = anchor.getAttribute("data-capcons-category-id") ?? undefined;
-    const categoryLabel = anchor.getAttribute("data-capcons-category-label") ?? undefined;
-    const routePattern = anchor.getAttribute("data-capcons-route-pattern") ?? undefined;
-    const disabled = anchor.getAttribute("data-capcons-link-disabled") === "true" || anchor.getAttribute("aria-disabled") === "true";
+    const linkKind = anchor.getAttribute(capconsDataAttributes.linkKind) ?? undefined;
+    const categorySlug = anchor.getAttribute(capconsDataAttributes.categorySlug) ?? undefined;
+    const categoryId = anchor.getAttribute(capconsDataAttributes.categoryId) ?? undefined;
+    const categoryLabel = anchor.getAttribute(capconsDataAttributes.categoryLabel) ?? undefined;
+    const routePattern = anchor.getAttribute(capconsDataAttributes.routePattern) ?? undefined;
+    const disabled = anchor.getAttribute(capconsDataAttributes.linkDisabled) === "true" || anchor.getAttribute("aria-disabled") === "true";
     const targetType = disabled ? "disabled" : linkKind === "category" || categorySlug ? "category" : href && isExternalHref(href) ? "custom" : "page";
     return {
       domId,
       targetType,
       href,
+      previousHref: anchor.getAttribute("data-capcons-previous-href") ?? undefined,
       route: targetType === "page" ? href : undefined,
       routePattern,
       externalUrl: targetType === "custom" ? href : undefined,
@@ -16955,8 +17023,11 @@ class LinkController {
       disabled,
       linkKind: disabled ? "disabled" : linkKind,
       categoryId,
+      previousCategoryId: anchor.getAttribute("data-capcons-previous-category-id") ?? undefined,
       categorySlug,
+      previousCategorySlug: anchor.getAttribute("data-capcons-previous-category-slug") ?? undefined,
       categoryLabel,
+      previousCategoryLabel: anchor.getAttribute("data-capcons-previous-category-label") ?? undefined,
       newTab: target === "_blank"
     };
   }
@@ -16975,7 +17046,7 @@ class LinkController {
     if (!(target instanceof HTMLElement)) {
       return;
     }
-    const disabledLink = target.closest('[data-capcons-link-disabled="true"], [aria-disabled="true"]');
+    const disabledLink = target.closest(`[${capconsDataAttributes.linkDisabled}="true"], [aria-disabled="true"]`);
     if (disabledLink) {
       event.preventDefault();
       event.stopPropagation();
@@ -27999,11 +28070,12 @@ class RichTextController {
   }
   commit(domId) {
     const element = this.requireEditableRichTextElement(domId);
+    const previousHtml = this.drafts.get(domId)?.originalHtml;
     const snapshot2 = createRichTextSnapshot(element.innerHTML);
     assertRichTextWithinLimit(snapshot2.html);
     this.clearEditingAttributes(element);
     this.drafts.delete(domId);
-    return snapshot2;
+    return { ...snapshot2, previousHtml };
   }
   cancel(domId) {
     const element = this.getEditableRichTextElement(domId);
@@ -29339,9 +29411,10 @@ class CapconsRuntime {
     const node = this.requireNode(domId);
     this.assertCapability(node, "edit-content");
     assertRichTextWithinLimit(html);
+    const previousHtml = node.element.innerHTML;
     this.captureRollbackSnapshot(domId);
     node.element.innerHTML = html;
-    const snapshot2 = createRichTextSnapshot(html);
+    const snapshot2 = { ...createRichTextSnapshot(html), previousHtml };
     const intent = this.createIntent(node, "richText.update", snapshot2);
     await this.persistIntent(intent, domId);
     this.scheduleRegistryRebuild("rich-text-apply");
@@ -29350,9 +29423,10 @@ class CapconsRuntime {
   async applyHtml(domId, html) {
     const node = this.requireNode(domId);
     this.assertCapability(node, "edit-content");
+    const previousHtml = node.element.innerHTML;
     this.captureRollbackSnapshot(domId);
     node.element.innerHTML = html;
-    const intent = this.createIntent(node, "html.update", { html });
+    const intent = this.createIntent(node, "html.update", { html, previousHtml });
     await this.persistIntent(intent, domId);
     this.scheduleRegistryRebuild("html-apply");
     return intent;
@@ -29388,8 +29462,15 @@ class CapconsRuntime {
     }
     const node = this.requireNode(domId);
     this.assertCapability(node, "replace-media");
-    this.requireImageSnapshot(node);
-    const intent = this.createIntent(node, "media.replace", payload);
+    const previousSnapshot = this.requireImageSnapshot(node);
+    const nextPayload = {
+      previousSourceUrl: previousSnapshot.attributes.src ?? previousSnapshot.attributes.currentSrc,
+      previousAltText: previousSnapshot.attributes.alt,
+      previousTitle: previousSnapshot.attributes.title,
+      previousSrcset: previousSnapshot.attributes.srcset,
+      ...payload
+    };
+    const intent = this.createIntent(node, "media.replace", nextPayload);
     this.captureRollbackSnapshot(domId);
     this.imageController.watchImageLoad(node, (event) => {
       this.markMeasurementDirty("media-load");
@@ -29398,7 +29479,7 @@ class CapconsRuntime {
       this.markMeasurementDirty("media-error");
       this.bridge.notifyRuntimeEvent({ type: "capcons:media-error", payload: { ...event } });
     });
-    const snapshot2 = this.imageController.replace(node, payload);
+    const snapshot2 = this.imageController.replace(node, nextPayload);
     await this.persistIntent(intent, domId);
     this.bridge.notifyRuntimeEvent({
       type: "capcons:selection",
@@ -29413,10 +29494,15 @@ class CapconsRuntime {
     }
     const node = this.requireNode(domId);
     this.assertCapability(node, "replace-media");
-    this.requireVideoSnapshot(node);
-    const intent = this.createIntent(node, "media.replace", { ...payload, mediaType: "video" });
+    const previousSnapshot = this.requireVideoSnapshot(node);
+    const nextPayload = {
+      previousSourceUrl: previousSnapshot.attributes.src ?? previousSnapshot.attributes.currentSrc,
+      previousPoster: previousSnapshot.attributes.poster,
+      ...payload
+    };
+    const intent = this.createIntent(node, "media.replace", { ...nextPayload, mediaType: "video" });
     this.captureRollbackSnapshot(domId);
-    const snapshot2 = this.videoController.replace(node, payload);
+    const snapshot2 = this.videoController.replace(node, nextPayload);
     await this.persistIntent(intent, domId);
     this.bridge.notifyRuntimeEvent({
       type: "capcons:selection",
@@ -29451,10 +29537,16 @@ class CapconsRuntime {
   async updateImageMetadata(domId, metadata) {
     const node = this.requireNode(domId);
     this.assertCapability(node, "update-media");
-    this.requireImageSnapshot(node);
+    const previousSnapshot = this.requireImageSnapshot(node);
+    const nextMetadata = {
+      previousAltText: previousSnapshot.attributes.alt,
+      previousTitle: previousSnapshot.attributes.title,
+      previousSrcset: previousSnapshot.attributes.srcset,
+      ...metadata
+    };
     this.captureRollbackSnapshot(domId);
-    const snapshot2 = this.imageController.updateMetadata(node, metadata);
-    const intent = this.createIntent(node, "media.update", metadata);
+    const snapshot2 = this.imageController.updateMetadata(node, nextMetadata);
+    const intent = this.createIntent(node, "media.update", nextMetadata);
     await this.persistIntent(intent, domId);
     this.bridge.notifyRuntimeEvent({
       type: "capcons:selection",
@@ -29466,10 +29558,14 @@ class CapconsRuntime {
   async updateVideoMetadata(domId, metadata) {
     const node = this.requireNode(domId);
     this.assertCapability(node, "update-media");
-    this.requireVideoSnapshot(node);
+    const previousSnapshot = this.requireVideoSnapshot(node);
+    const nextMetadata = {
+      previousPoster: previousSnapshot.attributes.poster,
+      ...metadata
+    };
     this.captureRollbackSnapshot(domId);
-    const snapshot2 = this.videoController.updateMetadata(node, metadata);
-    const intent = this.createIntent(node, "media.update", { ...metadata, mediaType: "video" });
+    const snapshot2 = this.videoController.updateMetadata(node, nextMetadata);
+    const intent = this.createIntent(node, "media.update", { ...nextMetadata, mediaType: "video" });
     await this.persistIntent(intent, domId);
     this.bridge.notifyRuntimeEvent({
       type: "capcons:selection",
@@ -29481,9 +29577,17 @@ class CapconsRuntime {
   async setLink(domId, payload) {
     const node = this.requireNode(domId);
     this.assertCapability(node, "set-link");
+    const previousSnapshot = this.linkController.getSnapshot(domId, node.element);
+    const nextPayload = {
+      previousHref: previousSnapshot?.href,
+      previousCategoryId: previousSnapshot?.categoryId,
+      previousCategorySlug: previousSnapshot?.categorySlug,
+      previousCategoryLabel: previousSnapshot?.categoryLabel,
+      ...payload
+    };
     this.captureRollbackSnapshot(domId);
-    this.linkController.updateLink(node.element, payload);
-    const intent = this.createIntent(node, "link.set", payload);
+    this.linkController.updateLink(node.element, nextPayload);
+    const intent = this.createIntent(node, "link.set", nextPayload);
     await this.persistIntent(intent, domId);
     this.scheduleRegistryRebuild("link-set");
     return intent;
@@ -29498,9 +29602,17 @@ class CapconsRuntime {
   async updateNavItem(domId, payload) {
     const node = this.requireNode(domId);
     this.assertCapability(node, "set-link");
+    const previousSnapshot = this.linkController.getSnapshot(domId, node.element);
+    const nextPayload = {
+      previousHref: previousSnapshot?.href,
+      previousCategoryId: previousSnapshot?.categoryId,
+      previousCategorySlug: previousSnapshot?.categorySlug,
+      previousCategoryLabel: previousSnapshot?.categoryLabel,
+      ...payload
+    };
     this.captureRollbackSnapshot(domId);
-    this.linkController.updateNavItem(node.element, payload);
-    const intent = this.createIntent(node, "link.set", payload);
+    this.linkController.updateNavItem(node.element, nextPayload);
+    const intent = this.createIntent(node, "link.set", nextPayload);
     await this.persistIntent(intent, domId);
     this.scheduleRegistryRebuild("link-set");
     return intent;
@@ -29807,8 +29919,12 @@ class CapconsRuntime {
     }
     const node = this.requireNode(result.session.node.domId);
     this.assertCapability(node, "edit-content");
-    const intent = result.session.mode === "text" ? this.createIntent(node, "text.update", { content: result.content }) : this.createIntent(node, result.session.mode === "html" ? "html.update" : "richText.update", {
+    const intent = result.session.mode === "text" ? this.createIntent(node, "text.update", {
+      content: result.content,
+      previousContent: createRichTextSnapshot(result.session.originalHtml).textPreview
+    }) : this.createIntent(node, result.session.mode === "html" ? "html.update" : "richText.update", {
       html: result.html,
+      previousHtml: result.session.originalHtml,
       json: createRichTextSnapshot(node.element.innerHTML).json,
       textPreview: node.element.textContent ?? "",
       lineCount: result.html.split(/<br\s*\/?>|\n/i).length
@@ -29994,12 +30110,13 @@ class CapconsRuntime {
   async applyPlainText(domId, content) {
     const node = this.requireNode(domId);
     this.assertCapability(node, "edit-content");
+    const previousContent = node.element.textContent ?? undefined;
     this.captureRollbackSnapshot(domId);
     const element = applyPlainText(domId, content);
     if (!element) {
       throw new Error(`Missing text element for domId "${domId}".`);
     }
-    const intent = this.createIntent(node, "text.update", { content });
+    const intent = this.createIntent(node, "text.update", { content, previousContent });
     await this.persistIntent(intent, domId);
     this.scheduleRegistryRebuild("plain-text-apply");
     return intent;
